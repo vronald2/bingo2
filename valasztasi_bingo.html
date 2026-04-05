@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Választási bingó</title>
+  <style>
+    :root {
+      --bg: #0b1220;
+      --panel: #111a2b;
+      --panel-2: #17233a;
+      --line: #2a3b5f;
+      --text: #e9eef9;
+      --muted: #9fb0d1;
+      --good: #1f9d55;
+      --bad: #d9485f;
+      --accent: #4c8bf5;
+      --warn: #f4b740;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: linear-gradient(180deg, #0b1220 0%, #0e1526 100%);
+      color: var(--text);
+    }
+    .wrap {
+      max-width: 1800px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+    .topbar {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    h1 { margin: 0; font-size: 32px; }
+    .sub { color: var(--muted); margin-top: 6px; }
+    .controls, .summary, .legend {
+      background: rgba(17, 26, 43, 0.96);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      align-items: end;
+    }
+    label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+    input[type="text"], input[type="number"], textarea {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: var(--panel-2);
+      color: var(--text);
+      font-size: 15px;
+    }
+    input[type="file"] { width: 100%; color: var(--muted); }
+    .btnrow {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+    button {
+      border: 1px solid var(--line);
+      background: var(--panel-2);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 10px 14px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    button:hover { filter: brightness(1.08); }
+    .primary { background: var(--accent); border-color: var(--accent); }
+    .danger { background: #3a1820; border-color: #5f2331; }
+    .table-wrap {
+      overflow-x: auto;
+      background: rgba(17, 26, 43, 0.96);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 1450px;
+    }
+    th, td {
+      border-bottom: 1px solid var(--line);
+      border-right: 1px solid var(--line);
+      vertical-align: top;
+      padding: 12px;
+    }
+    th {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      background: #13203a;
+      text-align: center;
+      font-size: 20px;
+    }
+    th:first-child, td:first-child {
+      position: sticky;
+      left: 0;
+      z-index: 2;
+      background: #10192d;
+      min-width: 360px;
+      max-width: 360px;
+      font-weight: 700;
+    }
+    th:first-child { z-index: 3; }
+    .cell {
+      display: grid;
+      gap: 10px;
+    }
+    .prediction, .actual {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .mini-label {
+      width: 100%;
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .pm {
+      min-width: 44px;
+      padding: 8px 12px;
+      font-size: 18px;
+      font-weight: 700;
+    }
+    .selected.plus { background: rgba(31,157,85,.22); border-color: rgba(31,157,85,.7); }
+    .selected.minus { background: rgba(217,72,95,.22); border-color: rgba(217,72,95,.7); }
+    .correct { outline: 2px solid var(--good); }
+    .wrong { outline: 2px solid var(--bad); }
+    .score-chip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 36px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-weight: 700;
+      background: #1b2b46;
+      border: 1px solid var(--line);
+    }
+    .score-chip.hit { background: rgba(31,157,85,.25); border-color: rgba(31,157,85,.7); }
+    .score-chip.miss { background: rgba(217,72,95,.2); border-color: rgba(217,72,95,.6); }
+    .mandate-box { display: grid; gap: 8px; }
+    .mandate-box .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .small { font-size: 12px; color: var(--muted); }
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+    .card {
+      background: var(--panel-2);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px;
+    }
+    .card h3 { margin: 0 0 8px 0; }
+    .big { font-size: 28px; font-weight: 800; }
+    .foot { margin-top: 12px; color: var(--muted); font-size: 13px; }
+    @media (max-width: 900px) {
+      .wrap { padding: 14px; }
+      h1 { font-size: 26px; }
+      th:first-child, td:first-child { min-width: 260px; max-width: 260px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div>
+        <h1>Választási bingó</h1>
+        <div class="sub">Predikciós tábla automatikus mentéssel, visszatöltéssel és pontszámítással.</div>
+      </div>
+    </div>
+
+    <section class="controls">
+      <div class="controls-grid">
+        <div>
+          <label for="playerName">Kitöltő neve</label>
+          <input id="playerName" type="text" placeholder="pl. Ádám" />
+        </div>
+        <div>
+          <label for="notes">Megjegyzés</label>
+          <input id="notes" type="text" placeholder="pl. első tippmix" />
+        </div>
+        <div>
+          <label for="importFile">Visszatöltés fájlból</label>
+          <input id="importFile" type="file" accept="application/json" />
+        </div>
+        <div>
+          <label>Mentési állapot</label>
+          <div id="saveStatus" class="small">Még nincs mentés.</div>
+        </div>
+      </div>
+      <div class="btnrow">
+        <button class="primary" id="exportBtn">Kitöltés exportálása</button>
+        <button id="loadLocalBtn">Visszatöltés böngészőből</button>
+        <button class="danger" id="resetBtn">Minden törlése</button>
+      </div>
+      <div class="foot">Minden módosítás automatikusan mentődik a böngészőben. Az exportált JSON-fájlt később vissza lehet tölteni.</div>
+    </section>
+
+    <section class="legend">
+      <strong>Használat:</strong> minden mezőben a kitöltő saját tippje szerint nyomj <strong>+</strong> vagy <strong>-</strong>. A <strong>hány mandátumot kap (100)</strong> sorban számot adj meg. Amikor már ismertek a tényleges eredmények, az <strong>Tény</strong> részt töltsd ki ugyanígy. Minden egyező válasz 1 pontot ér.
+    </section>
+
+    <section class="summary">
+      <div class="summary-grid">
+        <div class="card">
+          <h3>Összpontszám</h3>
+          <div class="big"><span id="totalScore">0</span> / <span id="totalPossible">0</span></div>
+          <div class="small">Csak azok a mezők számítanak bele, ahol a tény is ki van töltve.</div>
+        </div>
+        <div class="card">
+          <h3>Pártonként</h3>
+          <div id="partyScores" class="small">Még nincs értékelhető adat.</div>
+        </div>
+        <div class="card">
+          <h3>Mentés</h3>
+          <div id="saveInfo" class="small">Automatikus mentés aktív.</div>
+        </div>
+      </div>
+    </section>
+
+    <div class="table-wrap">
+      <table id="bingoTable"></table>
+    </div>
+  </div>
+
+  <script>
+    const parties = ["MKKP", "TISZA", "Mi Hazánk", "DK", "Fidesz"];
+    const rows = [
+      { id: "delay", label: "elhalasztja a választást", type: "pm" },
+      { id: "wins", label: "ki nyeri a választást", type: "pm" },
+      { id: "pm", label: "ki adja a miniszterelnököt", type: "pm" },
+      { id: "enter", label: "bejut a parlamentbe", type: "pm" },
+      { id: "seats", label: "hány mandátumot kap (100)", type: "number" },
+      { id: "grace", label: "méltósággal viseli a vereségét", type: "pm" },
+      { id: "resign", label: "ha nem jutnak be a parlamentbe lemond az elnöke", type: "pm" },
+      { id: "scandal", label: "botrány az utolsó héten", type: "pm" },
+      { id: "leak", label: "kiszivárgott hangfelvétel", type: "pm" },
+      { id: "bigannounce", label: "utolsó pillanatos „nagy bejelentés”", type: "pm" },
+      { id: "recount", label: "újraszámlálást kér", type: "pm" },
+      { id: "attempt", label: "merényletkísérlet a miniszterelnökjelöltje ellen", type: "pm" },
+      { id: "protest", label: "tüntetés a győzelme esetén", type: "pm" },
+      { id: "fraud", label: "választási csalást kiált", type: "pm" },
+      { id: "coalition", label: "koalícióra lép egy másik párttal", type: "pm" }
+    ];
+
+    const STORAGE_KEY = "valasztasi-bingo-v1";
+
+    function createInitialState() {
+      const state = {
+        meta: {
+          playerName: "",
+          notes: "",
+          updatedAt: null
+        },
+        cells: {}
+      };
+      for (const row of rows) {
+        state.cells[row.id] = {};
+        for (const party of parties) {
+          state.cells[row.id][party] = {
+            prediction: row.type === "number" ? "" : null,
+            actual: row.type === "number" ? "" : null
+          };
+        }
+      }
+      return state;
+    }
+
+    let state = createInitialState();
+
+    function saveState() {
+      state.meta.playerName = document.getElementById("playerName").value;
+      state.meta.notes = document.getElementById("notes").value;
+      state.meta.updatedAt = new Date().toISOString();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      const stamp = new Date(state.meta.updatedAt).toLocaleString("hu-HU");
+      document.getElementById("saveStatus").textContent = `Utolsó automatikus mentés: ${stamp}`;
+      document.getElementById("saveInfo").textContent = `${state.meta.playerName || "Névtelen kitöltő"} · ${state.meta.notes || "megjegyzés nélkül"}`;
+    }
+
+    function loadStateFromObject(obj) {
+      if (!obj || !obj.cells || !obj.meta) return false;
+      state = obj;
+      document.getElementById("playerName").value = state.meta.playerName || "";
+      document.getElementById("notes").value = state.meta.notes || "";
+      renderTable();
+      updateSummary();
+      const stamp = state.meta.updatedAt ? new Date(state.meta.updatedAt).toLocaleString("hu-HU") : "ismeretlen";
+      document.getElementById("saveStatus").textContent = `Betöltve. Utolsó mentés: ${stamp}`;
+      return true;
+    }
+
+    function loadFromLocalStorage() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return false;
+      try {
+        const parsed = JSON.parse(raw);
+        return loadStateFromObject(parsed);
+      } catch {
+        return false;
+      }
+    }
+
+    function setPrediction(rowId, party, value) {
+      state.cells[rowId][party].prediction = value;
+      saveState();
+      renderTable();
+      updateSummary();
+    }
+
+    function setActual(rowId, party, value) {
+      state.cells[rowId][party].actual = value;
+      saveState();
+      renderTable();
+      updateSummary();
+    }
+
+    function setNumberValue(rowId, party, field, value) {
+      const clean = value === "" ? "" : String(Math.max(0, Math.min(100, Number(value))));
+      state.cells[rowId][party][field] = clean;
+      saveState();
+      updateSummary();
+    }
+
+    function getCellScore(row, party) {
+      const cell = state.cells[row.id][party];
+      if (row.type === "pm") {
+        if (cell.actual === null || cell.prediction === null) return { possible: 0, score: 0, status: "pending" };
+        const ok = cell.actual === cell.prediction;
+        return { possible: 1, score: ok ? 1 : 0, status: ok ? "correct" : "wrong" };
+      }
+      if (row.type === "number") {
+        if (cell.actual === "" || cell.prediction === "") return { possible: 0, score: 0, status: "pending" };
+        const ok = Number(cell.actual) === Number(cell.prediction);
+        return { possible: 1, score: ok ? 1 : 0, status: ok ? "correct" : "wrong" };
+      }
+      return { possible: 0, score: 0, status: "pending" };
+    }
+
+    function renderPmButtons(rowId, party, field, currentValue, scoreStatus) {
+      const plusSelected = currentValue === "+" ? "selected plus" : "";
+      const minusSelected = currentValue === "-" ? "selected minus" : "";
+      const correctness = field === "prediction" ? (scoreStatus === "correct" ? "correct" : scoreStatus === "wrong" ? "wrong" : "") : "";
+      return `
+        <div class="${correctness}">
+          <div class="prediction">
+            <button class="pm ${plusSelected}" onclick="${field === "prediction" ? `setPrediction('${rowId}','${party}','+')` : `setActual('${rowId}','${party}','+')`}">+</button>
+            <button class="pm ${minusSelected}" onclick="${field === "prediction" ? `setPrediction('${rowId}','${party}','-')` : `setActual('${rowId}','${party}','-')`}">−</button>
+          </div>
+        </div>`;
+    }
+
+    function renderTable() {
+      const table = document.getElementById("bingoTable");
+      let html = "<thead><tr><th>Esemény / kérdés</th>";
+      for (const party of parties) html += `<th>${party}</th>`;
+      html += "</tr></thead><tbody>";
+
+      for (const row of rows) {
+        html += `<tr><td>${row.label}</td>`;
+        for (const party of parties) {
+          const cell = state.cells[row.id][party];
+          const score = getCellScore(row, party);
+          html += `<td><div class="cell">`;
+
+          if (row.type === "pm") {
+            html += `<div class="mini-label">Tipp</div>${renderPmButtons(row.id, party, "prediction", cell.prediction, score.status)}`;
+            html += `<div class="mini-label">Tény</div>${renderPmButtons(row.id, party, "actual", cell.actual, score.status)}`;
+          } else {
+            html += `
+              <div class="mandate-box ${score.status === 'correct' ? 'correct' : score.status === 'wrong' ? 'wrong' : ''}">
+                <div class="duo">
+                  <div>
+                    <div class="mini-label">Tipp</div>
+                    <input type="number" min="0" max="100" value="${cell.prediction}" oninput="setNumberValue('${row.id}','${party}','prediction', this.value)" />
+                  </div>
+                  <div>
+                    <div class="mini-label">Tény</div>
+                    <input type="number" min="0" max="100" value="${cell.actual}" oninput="setNumberValue('${row.id}','${party}','actual', this.value)" />
+                  </div>
+                </div>
+              </div>`;
+          }
+
+          const chipClass = score.status === "correct" ? "hit" : score.status === "wrong" ? "miss" : "";
+          const chipText = score.possible ? `${score.score}/1` : "–";
+          html += `<div class="prediction"><span class="mini-label">Pont</span><span class="score-chip ${chipClass}">${chipText}</span></div>`;
+          html += `</div></td>`;
+        }
+        html += "</tr>";
+      }
+
+      html += "</tbody>";
+      table.innerHTML = html;
+    }
+
+    function updateSummary() {
+      let totalScore = 0;
+      let totalPossible = 0;
+      const byParty = {};
+      for (const party of parties) byParty[party] = { score: 0, possible: 0 };
+
+      for (const row of rows) {
+        for (const party of parties) {
+          const res = getCellScore(row, party);
+          totalScore += res.score;
+          totalPossible += res.possible;
+          byParty[party].score += res.score;
+          byParty[party].possible += res.possible;
+        }
+      }
+
+      document.getElementById("totalScore").textContent = String(totalScore);
+      document.getElementById("totalPossible").textContent = String(totalPossible);
+      document.getElementById("partyScores").innerHTML = parties.map(p => {
+        const s = byParty[p];
+        return `<div><strong>${p}:</strong> ${s.score} / ${s.possible}</div>`;
+      }).join("");
+    }
+
+    document.getElementById("playerName").addEventListener("input", () => { saveState(); updateSummary(); });
+    document.getElementById("notes").addEventListener("input", () => { saveState(); updateSummary(); });
+
+    document.getElementById("exportBtn").addEventListener("click", () => {
+      saveState();
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      const safeName = (state.meta.playerName || "kitoltes").replace(/[^a-z0-9áéíóöőúüű_-]+/gi, "_");
+      a.href = url;
+      a.download = `valasztasi-bingo-${safeName}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById("loadLocalBtn").addEventListener("click", () => {
+      const ok = loadFromLocalStorage();
+      if (!ok) alert("Nem találtam korábbi automatikus mentést ebben a böngészőben.");
+    });
+
+    document.getElementById("importFile").addEventListener("change", async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const parsed = JSON.parse(text);
+        const ok = loadStateFromObject(parsed);
+        if (!ok) throw new Error("Hibás fájlformátum");
+        saveState();
+      } catch (err) {
+        alert("A visszatöltés nem sikerült. Ellenőrizd, hogy a megfelelő JSON-fájlt választottad-e.");
+      } finally {
+        e.target.value = "";
+      }
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      const sure = confirm("Biztosan törlöd a teljes kitöltést? Ez felülírja a helyi mentést is.");
+      if (!sure) return;
+      state = createInitialState();
+      document.getElementById("playerName").value = "";
+      document.getElementById("notes").value = "";
+      saveState();
+      renderTable();
+      updateSummary();
+    });
+
+    loadFromLocalStorage();
+    renderTable();
+    updateSummary();
+    if (!state.meta.updatedAt) saveState();
+  </script>
+</body>
+</html>
