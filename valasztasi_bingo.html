@@ -7,6 +7,7 @@
   <style>
     :root {
       --bg: #0b1220;
+      --bg-2: #0e1526;
       --panel: #111a2b;
       --panel-2: #17233a;
       --line: #2a3b5f;
@@ -15,89 +16,166 @@
       --good: #1f9d55;
       --bad: #d9485f;
       --accent: #4c8bf5;
-      --warn: #f4b740;
+      --accent-2: #6aa2ff;
     }
+
     * { box-sizing: border-box; }
-    body {
+
+    html, body {
       margin: 0;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: linear-gradient(180deg, #0b1220 0%, #0e1526 100%);
+      padding: 0;
+      min-height: 100%;
+      background: linear-gradient(180deg, var(--bg) 0%, var(--bg-2) 100%);
       color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
+
+    body {
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
     .wrap {
       max-width: 1800px;
       margin: 0 auto;
-      padding: 24px;
+      padding: 20px;
     }
+
     .topbar {
       display: flex;
-      gap: 16px;
-      align-items: center;
       justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
       flex-wrap: wrap;
-      margin-bottom: 18px;
-    }
-    h1 { margin: 0; font-size: 32px; }
-    .sub { color: var(--muted); margin-top: 6px; }
-    .controls, .summary, .legend {
-      background: rgba(17, 26, 43, 0.96);
-      border: 1px solid var(--line);
-      border-radius: 16px;
-      padding: 16px;
       margin-bottom: 16px;
     }
-    .controls-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 12px;
-      align-items: end;
+
+    h1 {
+      margin: 0;
+      font-size: clamp(28px, 4vw, 38px);
+      line-height: 1.05;
     }
-    label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
-    input[type="text"], input[type="number"], textarea {
-      width: 100%;
-      padding: 12px 14px;
-      border-radius: 12px;
-      border: 1px solid var(--line);
-      background: var(--panel-2);
-      color: var(--text);
+
+    .sub {
+      color: var(--muted);
+      margin-top: 8px;
       font-size: 15px;
     }
-    input[type="file"] { width: 100%; color: var(--muted); }
+
+    .panel {
+      background: rgba(17, 26, 43, 0.96);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 10px 30px rgba(0,0,0,.18);
+    }
+
+    .controls-grid,
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
+    label {
+      display: block;
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 6px;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="file"] {
+      width: 100%;
+      min-height: 46px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: var(--panel-2);
+      color: var(--text);
+      padding: 12px 14px;
+      font-size: 16px;
+    }
+
+    input[type="file"] {
+      padding: 10px 12px;
+      color: var(--muted);
+    }
+
     .btnrow {
       display: flex;
-      gap: 10px;
       flex-wrap: wrap;
+      gap: 10px;
       margin-top: 12px;
     }
+
     button {
+      appearance: none;
       border: 1px solid var(--line);
       background: var(--panel-2);
       color: var(--text);
       border-radius: 12px;
-      padding: 10px 14px;
+      padding: 12px 16px;
+      font-size: 15px;
       cursor: pointer;
-      font-size: 14px;
+      min-height: 46px;
+      touch-action: manipulation;
     }
-    button:hover { filter: brightness(1.08); }
+
+    button:hover { filter: brightness(1.06); }
+    button:active { transform: translateY(1px); }
+
     .primary { background: var(--accent); border-color: var(--accent); }
     .danger { background: #3a1820; border-color: #5f2331; }
-    .table-wrap {
+
+    .small {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .card {
+      background: var(--panel-2);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px;
+    }
+
+    .card h3 {
+      margin: 0 0 8px 0;
+      font-size: 17px;
+    }
+
+    .big {
+      font-size: clamp(28px, 5vw, 34px);
+      font-weight: 800;
+      line-height: 1.1;
+    }
+
+    .foot { margin-top: 10px; }
+
+    .desktop-table {
       overflow-x: auto;
       background: rgba(17, 26, 43, 0.96);
       border: 1px solid var(--line);
       border-radius: 18px;
+      box-shadow: 0 10px 30px rgba(0,0,0,.18);
     }
+
     table {
       width: 100%;
       border-collapse: collapse;
       min-width: 1450px;
     }
+
     th, td {
       border-bottom: 1px solid var(--line);
       border-right: 1px solid var(--line);
       vertical-align: top;
       padding: 12px;
     }
+
     th {
       position: sticky;
       top: 0;
@@ -106,27 +184,24 @@
       text-align: center;
       font-size: 20px;
     }
+
     th:first-child, td:first-child {
       position: sticky;
       left: 0;
       z-index: 2;
       background: #10192d;
-      min-width: 360px;
-      max-width: 360px;
+      min-width: 320px;
+      max-width: 320px;
       font-weight: 700;
     }
+
     th:first-child { z-index: 3; }
+
     .cell {
       display: grid;
       gap: 10px;
     }
-    .prediction, .actual {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
+
     .mini-label {
       width: 100%;
       text-align: center;
@@ -135,50 +210,155 @@
       text-transform: uppercase;
       letter-spacing: 0.05em;
     }
-    .pm {
-      min-width: 44px;
-      padding: 8px 12px;
-      font-size: 18px;
-      font-weight: 700;
+
+    .prediction,
+    .actual,
+    .score-line {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
     }
+
+    .pm {
+      min-width: 46px;
+      min-height: 46px;
+      padding: 10px 14px;
+      font-size: 22px;
+      font-weight: 800;
+    }
+
     .selected.plus { background: rgba(31,157,85,.22); border-color: rgba(31,157,85,.7); }
     .selected.minus { background: rgba(217,72,95,.22); border-color: rgba(217,72,95,.7); }
-    .correct { outline: 2px solid var(--good); }
-    .wrong { outline: 2px solid var(--bad); }
+    .correct { outline: 2px solid var(--good); border-radius: 14px; }
+    .wrong { outline: 2px solid var(--bad); border-radius: 14px; }
+
     .score-chip {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      min-width: 36px;
+      min-width: 44px;
       padding: 8px 12px;
       border-radius: 999px;
       font-weight: 700;
       background: #1b2b46;
       border: 1px solid var(--line);
     }
+
     .score-chip.hit { background: rgba(31,157,85,.25); border-color: rgba(31,157,85,.7); }
     .score-chip.miss { background: rgba(217,72,95,.2); border-color: rgba(217,72,95,.6); }
+
     .mandate-box { display: grid; gap: 8px; }
     .mandate-box .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .small { font-size: 12px; color: var(--muted); }
-    .summary-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 12px;
+
+    .mobile-cards {
+      display: none;
+      gap: 14px;
     }
-    .card {
-      background: var(--panel-2);
+
+    .party-card {
+      background: rgba(17, 26, 43, 0.96);
       border: 1px solid var(--line);
-      border-radius: 14px;
+      border-radius: 18px;
       padding: 14px;
+      box-shadow: 0 10px 30px rgba(0,0,0,.18);
     }
-    .card h3 { margin: 0 0 8px 0; }
-    .big { font-size: 28px; font-weight: 800; }
-    .foot { margin-top: 12px; color: var(--muted); font-size: 13px; }
-    @media (max-width: 900px) {
-      .wrap { padding: 14px; }
+
+    .party-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--line);
+      position: sticky;
+      top: 0;
+      background: rgba(17, 26, 43, 0.96);
+      backdrop-filter: blur(4px);
+      z-index: 1;
+    }
+
+    .party-name {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: .02em;
+    }
+
+    .party-score {
+      font-size: 13px;
+      color: var(--muted);
+      text-align: right;
+    }
+
+    .mobile-row {
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 12px;
+      background: var(--panel-2);
+      margin-bottom: 12px;
+    }
+
+    .mobile-row:last-child { margin-bottom: 0; }
+
+    .row-title {
+      font-weight: 700;
+      font-size: 15px;
+      line-height: 1.35;
+      margin-bottom: 10px;
+    }
+
+    .mobile-sections {
+      display: grid;
+      gap: 10px;
+    }
+
+    .mobile-block {
+      border: 1px solid rgba(255,255,255,.05);
+      border-radius: 14px;
+      padding: 10px;
+      background: rgba(8, 13, 24, .16);
+    }
+
+    .mobile-block .mini-label {
+      text-align: left;
+      margin-bottom: 8px;
+    }
+
+    .mobile-row.correct-row {
+      outline: 2px solid var(--good);
+      outline-offset: -1px;
+    }
+
+    .mobile-row.wrong-row {
+      outline: 2px solid var(--bad);
+      outline-offset: -1px;
+    }
+
+    .mode-note {
+      display: none;
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 10px;
+    }
+
+    @media (max-width: 920px) {
+      .wrap { padding: 12px; }
+      .panel { padding: 14px; border-radius: 16px; }
+      .controls-grid,
+      .summary-grid { grid-template-columns: 1fr; }
+      .btnrow button { flex: 1 1 100%; }
+      .desktop-table { display: none; }
+      .mobile-cards { display: grid; }
+      .mode-note { display: block; }
+    }
+
+    @media (max-width: 420px) {
       h1 { font-size: 26px; }
-      th:first-child, td:first-child { min-width: 260px; max-width: 260px; }
+      .party-name { font-size: 20px; }
+      .pm { min-width: 52px; }
+      .mandate-box .duo { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -187,11 +367,11 @@
     <div class="topbar">
       <div>
         <h1>Választási bingó</h1>
-        <div class="sub">Predikciós tábla automatikus mentéssel, visszatöltéssel és pontszámítással.</div>
+        <div class="sub">Mobilra optimalizált predikciós tábla automatikus mentéssel, visszatöltéssel és pontszámítással.</div>
       </div>
     </div>
 
-    <section class="controls">
+    <section class="panel">
       <div class="controls-grid">
         <div>
           <label for="playerName">Kitöltő neve</label>
@@ -215,14 +395,14 @@
         <button id="loadLocalBtn">Visszatöltés böngészőből</button>
         <button class="danger" id="resetBtn">Minden törlése</button>
       </div>
-      <div class="foot">Minden módosítás automatikusan mentődik a böngészőben. Az exportált JSON-fájlt később vissza lehet tölteni.</div>
+      <div class="foot small">Minden módosítás automatikusan mentődik a böngészőben. Az exportált JSON-fájlt később vissza lehet tölteni.</div>
     </section>
 
-    <section class="legend">
-      <strong>Használat:</strong> minden mezőben a kitöltő saját tippje szerint nyomj <strong>+</strong> vagy <strong>-</strong>. A <strong>hány mandátumot kap (100)</strong> sorban számot adj meg. Amikor már ismertek a tényleges eredmények, az <strong>Tény</strong> részt töltsd ki ugyanígy. Minden egyező válasz 1 pontot ér.
+    <section class="panel">
+      <strong>Használat:</strong> minden mezőben a kitöltő saját tippje szerint nyomj <strong>+</strong> vagy <strong>-</strong>. A <strong>hány mandátumot kap (100)</strong> sorban számot adj meg. Amikor már ismertek a tényleges eredmények, a <strong>Tény</strong> részt töltsd ki ugyanígy. Minden egyező válasz 1 pontot ér.
     </section>
 
-    <section class="summary">
+    <section class="panel">
       <div class="summary-grid">
         <div class="card">
           <h3>Összpontszám</h3>
@@ -240,9 +420,13 @@
       </div>
     </section>
 
-    <div class="table-wrap">
+    <div class="mode-note">Mobil nézet aktív: a kitöltés pártonként, kártyákban jelenik meg.</div>
+
+    <div class="desktop-table">
       <table id="bingoTable"></table>
     </div>
+
+    <div id="mobileCards" class="mobile-cards"></div>
   </div>
 
   <script>
@@ -265,7 +449,7 @@
       { id: "coalition", label: "koalícióra lép egy másik párttal", type: "pm" }
     ];
 
-    const STORAGE_KEY = "valasztasi-bingo-v1";
+    const STORAGE_KEY = "valasztasi-bingo-v2-mobile";
 
     function createInitialState() {
       const state = {
@@ -276,6 +460,7 @@
         },
         cells: {}
       };
+
       for (const row of rows) {
         state.cells[row.id] = {};
         for (const party of parties) {
@@ -300,48 +485,73 @@
       document.getElementById("saveInfo").textContent = `${state.meta.playerName || "Névtelen kitöltő"} · ${state.meta.notes || "megjegyzés nélkül"}`;
     }
 
+    function normalizeImportedState(obj) {
+      const normalized = createInitialState();
+      if (!obj || typeof obj !== "object") return null;
+      normalized.meta.playerName = obj?.meta?.playerName || "";
+      normalized.meta.notes = obj?.meta?.notes || "";
+      normalized.meta.updatedAt = obj?.meta?.updatedAt || null;
+
+      for (const row of rows) {
+        for (const party of parties) {
+          const incoming = obj?.cells?.[row.id]?.[party];
+          if (!incoming) continue;
+          normalized.cells[row.id][party].prediction = incoming.prediction ?? normalized.cells[row.id][party].prediction;
+          normalized.cells[row.id][party].actual = incoming.actual ?? normalized.cells[row.id][party].actual;
+        }
+      }
+      return normalized;
+    }
+
     function loadStateFromObject(obj) {
-      if (!obj || !obj.cells || !obj.meta) return false;
-      state = obj;
+      const normalized = normalizeImportedState(obj);
+      if (!normalized) return false;
+      state = normalized;
       document.getElementById("playerName").value = state.meta.playerName || "";
       document.getElementById("notes").value = state.meta.notes || "";
-      renderTable();
-      updateSummary();
+      renderAll();
       const stamp = state.meta.updatedAt ? new Date(state.meta.updatedAt).toLocaleString("hu-HU") : "ismeretlen";
       document.getElementById("saveStatus").textContent = `Betöltve. Utolsó mentés: ${stamp}`;
       return true;
     }
 
     function loadFromLocalStorage() {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return false;
-      try {
-        const parsed = JSON.parse(raw);
-        return loadStateFromObject(parsed);
-      } catch {
-        return false;
+      const candidates = [
+        localStorage.getItem(STORAGE_KEY),
+        localStorage.getItem("valasztasi-bingo-v1")
+      ].filter(Boolean);
+
+      for (const raw of candidates) {
+        try {
+          const parsed = JSON.parse(raw);
+          if (loadStateFromObject(parsed)) return true;
+        } catch {}
       }
+      return false;
     }
 
     function setPrediction(rowId, party, value) {
       state.cells[rowId][party].prediction = value;
       saveState();
-      renderTable();
-      updateSummary();
+      renderAll();
     }
 
     function setActual(rowId, party, value) {
       state.cells[rowId][party].actual = value;
       saveState();
-      renderTable();
-      updateSummary();
+      renderAll();
     }
 
     function setNumberValue(rowId, party, field, value) {
-      const clean = value === "" ? "" : String(Math.max(0, Math.min(100, Number(value))));
-      state.cells[rowId][party][field] = clean;
+      if (value === "") {
+        state.cells[rowId][party][field] = "";
+      } else {
+        const n = Number(value);
+        if (Number.isNaN(n)) return;
+        state.cells[rowId][party][field] = String(Math.max(0, Math.min(100, n)));
+      }
       saveState();
-      updateSummary();
+      renderAll();
     }
 
     function getCellScore(row, party) {
@@ -359,20 +569,51 @@
       return { possible: 0, score: 0, status: "pending" };
     }
 
+    function getPartyTotals() {
+      const totals = {};
+      for (const party of parties) totals[party] = { score: 0, possible: 0 };
+
+      for (const row of rows) {
+        for (const party of parties) {
+          const res = getCellScore(row, party);
+          totals[party].score += res.score;
+          totals[party].possible += res.possible;
+        }
+      }
+      return totals;
+    }
+
     function renderPmButtons(rowId, party, field, currentValue, scoreStatus) {
       const plusSelected = currentValue === "+" ? "selected plus" : "";
       const minusSelected = currentValue === "-" ? "selected minus" : "";
       const correctness = field === "prediction" ? (scoreStatus === "correct" ? "correct" : scoreStatus === "wrong" ? "wrong" : "") : "";
+      const action = field === "prediction" ? "setPrediction" : "setActual";
       return `
         <div class="${correctness}">
           <div class="prediction">
-            <button class="pm ${plusSelected}" onclick="${field === "prediction" ? `setPrediction('${rowId}','${party}','+')` : `setActual('${rowId}','${party}','+')`}">+</button>
-            <button class="pm ${minusSelected}" onclick="${field === "prediction" ? `setPrediction('${rowId}','${party}','-')` : `setActual('${rowId}','${party}','-')`}">−</button>
+            <button class="pm ${plusSelected}" onclick="${action}('${rowId}','${party}','+')">+</button>
+            <button class="pm ${minusSelected}" onclick="${action}('${rowId}','${party}','-')">−</button>
           </div>
         </div>`;
     }
 
-    function renderTable() {
+    function renderNumberInputs(rowId, party, cell, scoreStatus) {
+      return `
+        <div class="mandate-box ${scoreStatus === 'correct' ? 'correct' : scoreStatus === 'wrong' ? 'wrong' : ''}">
+          <div class="duo">
+            <div>
+              <div class="mini-label">Tipp</div>
+              <input inputmode="numeric" type="number" min="0" max="100" value="${cell.prediction}" oninput="setNumberValue('${rowId}','${party}','prediction', this.value)" />
+            </div>
+            <div>
+              <div class="mini-label">Tény</div>
+              <input inputmode="numeric" type="number" min="0" max="100" value="${cell.actual}" oninput="setNumberValue('${rowId}','${party}','actual', this.value)" />
+            </div>
+          </div>
+        </div>`;
+    }
+
+    function renderDesktopTable() {
       const table = document.getElementById("bingoTable");
       let html = "<thead><tr><th>Esemény / kérdés</th>";
       for (const party of parties) html += `<th>${party}</th>`;
@@ -383,53 +624,84 @@
         for (const party of parties) {
           const cell = state.cells[row.id][party];
           const score = getCellScore(row, party);
-          html += `<td><div class="cell">`;
+          const chipClass = score.status === "correct" ? "hit" : score.status === "wrong" ? "miss" : "";
+          const chipText = score.possible ? `${score.score}/1` : "–";
 
+          html += `<td><div class="cell">`;
           if (row.type === "pm") {
             html += `<div class="mini-label">Tipp</div>${renderPmButtons(row.id, party, "prediction", cell.prediction, score.status)}`;
             html += `<div class="mini-label">Tény</div>${renderPmButtons(row.id, party, "actual", cell.actual, score.status)}`;
           } else {
-            html += `
-              <div class="mandate-box ${score.status === 'correct' ? 'correct' : score.status === 'wrong' ? 'wrong' : ''}">
-                <div class="duo">
-                  <div>
-                    <div class="mini-label">Tipp</div>
-                    <input type="number" min="0" max="100" value="${cell.prediction}" oninput="setNumberValue('${row.id}','${party}','prediction', this.value)" />
-                  </div>
-                  <div>
-                    <div class="mini-label">Tény</div>
-                    <input type="number" min="0" max="100" value="${cell.actual}" oninput="setNumberValue('${row.id}','${party}','actual', this.value)" />
-                  </div>
-                </div>
-              </div>`;
+            html += renderNumberInputs(row.id, party, cell, score.status);
           }
-
-          const chipClass = score.status === "correct" ? "hit" : score.status === "wrong" ? "miss" : "";
-          const chipText = score.possible ? `${score.score}/1` : "–";
-          html += `<div class="prediction"><span class="mini-label">Pont</span><span class="score-chip ${chipClass}">${chipText}</span></div>`;
+          html += `<div class="score-line"><span class="mini-label">Pont</span><span class="score-chip ${chipClass}">${chipText}</span></div>`;
           html += `</div></td>`;
         }
         html += "</tr>";
       }
-
       html += "</tbody>";
       table.innerHTML = html;
+    }
+
+    function renderMobileCards() {
+      const root = document.getElementById("mobileCards");
+      const totals = getPartyTotals();
+      let html = "";
+
+      for (const party of parties) {
+        html += `
+          <section class="party-card">
+            <div class="party-head">
+              <div class="party-name">${party}</div>
+              <div class="party-score">Pont: <strong>${totals[party].score} / ${totals[party].possible}</strong></div>
+            </div>`;
+
+        for (const row of rows) {
+          const cell = state.cells[row.id][party];
+          const score = getCellScore(row, party);
+          const rowClass = score.status === "correct" ? "correct-row" : score.status === "wrong" ? "wrong-row" : "";
+          const chipClass = score.status === "correct" ? "hit" : score.status === "wrong" ? "miss" : "";
+          const chipText = score.possible ? `${score.score}/1 pont` : "nincs értékelve";
+
+          html += `<div class="mobile-row ${rowClass}">`;
+          html += `<div class="row-title">${row.label}</div>`;
+          html += `<div class="mobile-sections">`;
+
+          if (row.type === "pm") {
+            html += `
+              <div class="mobile-block">
+                <div class="mini-label">Tipp</div>
+                ${renderPmButtons(row.id, party, "prediction", cell.prediction, score.status)}
+              </div>
+              <div class="mobile-block">
+                <div class="mini-label">Tény</div>
+                ${renderPmButtons(row.id, party, "actual", cell.actual, score.status)}
+              </div>`;
+          } else {
+            html += `
+              <div class="mobile-block">
+                ${renderNumberInputs(row.id, party, cell, score.status)}
+              </div>`;
+          }
+
+          html += `</div>`;
+          html += `<div class="score-line" style="margin-top:10px;"><span class="score-chip ${chipClass}">${chipText}</span></div>`;
+          html += `</div>`;
+        }
+
+        html += `</section>`;
+      }
+      root.innerHTML = html;
     }
 
     function updateSummary() {
       let totalScore = 0;
       let totalPossible = 0;
-      const byParty = {};
-      for (const party of parties) byParty[party] = { score: 0, possible: 0 };
+      const byParty = getPartyTotals();
 
-      for (const row of rows) {
-        for (const party of parties) {
-          const res = getCellScore(row, party);
-          totalScore += res.score;
-          totalPossible += res.possible;
-          byParty[party].score += res.score;
-          byParty[party].possible += res.possible;
-        }
+      for (const party of parties) {
+        totalScore += byParty[party].score;
+        totalPossible += byParty[party].possible;
       }
 
       document.getElementById("totalScore").textContent = String(totalScore);
@@ -438,6 +710,12 @@
         const s = byParty[p];
         return `<div><strong>${p}:</strong> ${s.score} / ${s.possible}</div>`;
       }).join("");
+    }
+
+    function renderAll() {
+      renderDesktopTable();
+      renderMobileCards();
+      updateSummary();
     }
 
     document.getElementById("playerName").addEventListener("input", () => { saveState(); updateSummary(); });
@@ -469,7 +747,7 @@
         const ok = loadStateFromObject(parsed);
         if (!ok) throw new Error("Hibás fájlformátum");
         saveState();
-      } catch (err) {
+      } catch {
         alert("A visszatöltés nem sikerült. Ellenőrizd, hogy a megfelelő JSON-fájlt választottad-e.");
       } finally {
         e.target.value = "";
@@ -483,13 +761,11 @@
       document.getElementById("playerName").value = "";
       document.getElementById("notes").value = "";
       saveState();
-      renderTable();
-      updateSummary();
+      renderAll();
     });
 
     loadFromLocalStorage();
-    renderTable();
-    updateSummary();
+    renderAll();
     if (!state.meta.updatedAt) saveState();
   </script>
 </body>
